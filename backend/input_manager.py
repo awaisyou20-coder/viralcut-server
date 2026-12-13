@@ -47,7 +47,7 @@ class InputManager:
         output_template = str(DOWNLOADS_DIR / f"{job_id}_source.%(ext)s")
         
         ydl_opts = {
-            'format': 'best[height<=480][ext=mp4]/bestvideo[height<=480][ext=mp4]+bestaudio[ext=m4a]/best[height<=480]/best',
+            'format': '18/best[height<=480]/bestvideo[height<=480]+bestaudio/best',
             'outtmpl': output_template,
             'merge_output_format': 'mp4',
             'noplaylist': True,
