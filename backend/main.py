@@ -14,7 +14,7 @@ import shutil
 from pathlib import Path
 from typing import Dict, Any, Optional, List
 
-from fastapi import FastAPI, UploadFile, File, Form, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, UploadFile, File, Form, Header, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, JSONResponse
@@ -207,7 +207,12 @@ async def create_upload_job(
 # --- JOB QUERY & ACTIONS ---
 
 @app.get("/api/jobs")
-async def list_all_jobs(limit: int = 50):
+async def list_all_jobs(limit: int = 50, x_history_password: Optional[str] = Header(None)):
+    # Job history is password-protected when HISTORY_PASSWORD is set on the
+    # server, so only the owner can see everyone's jobs.
+    expected = os.environ.get("HISTORY_PASSWORD")
+    if expected and x_history_password != expected:
+        raise HTTPException(status_code=401, detail="History password required")
     return db.list_jobs(limit)
 
 @app.get("/api/jobs/{job_id}")
