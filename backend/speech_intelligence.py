@@ -26,8 +26,8 @@ class SpeechIntelligence:
                 from faster_whisper import WhisperModel
                 cls._model = WhisperModel(
                     size, device="cpu", compute_type="int8",
-                    cpu_threads=int(os.environ.get("WHISPER_THREADS", "1")),
-                    num_workers=1,
+                    cpu_threads=min(8, os.cpu_count() or 4),
+                    num_workers=2,
                     download_root=os.environ.get("WHISPER_CACHE") or None,
                 )
                 cls._loaded_size = size
@@ -67,11 +67,35 @@ class SpeechIntelligence:
         raw_segments = []
         detected = lang
         try:
+            def _do_chunk(item):
+                chunk_path, offset = item
+                out = []
+                segments_iter, info = model.transcribe(
+                    str(chunk_path), language=detected, beam_size=1,
+                    word_timestamps=True, vad_filter=True,
+                    condition_on_previous_text=False, temperature=0.0,
+                )
+                lang_found = getattr(info, "language", None)
+                for seg in segments_iter:
+                    seg.start += offset; seg.end += offset
+                    for w in (seg.words or []):
+                        w.start += offset; w.end += offset
+                    out.append(seg)
+                return out, lang_found
+            if len(chunk_files) > 1:
+                from concurrent.futures import ThreadPoolExecutor
+                with ThreadPoolExecutor(max_workers=2) as ex:
+                    for out, lang_found in ex.map(_do_chunk, chunk_files):
+                        raw_segments.extend(out)
+                        if detected is None:
+                            detected = lang_found
+                raw_segments.sort(key=lambda sg: sg.start)
+                chunk_files = []
             with cls._lock:
                 for chunk_path, offset in chunk_files:
                     segments_iter, info = model.transcribe(
                         str(chunk_path), language=detected, beam_size=1,
-                        word_timestamps=True, vad_filter=False,
+                        word_timestamps=True, vad_filter=True,
                         condition_on_previous_text=False, temperature=0.0,
                     )
                     if detected is None:
