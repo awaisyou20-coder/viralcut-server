@@ -58,6 +58,15 @@ class InputManager:
             'socket_timeout': 15,
             'concurrent_fragment_downloads': 1,
             'buffersize': 1024 * 1024,
+            # YouTube often bot-blocks datacenter IPs for the default web
+            # client ("Sign in to confirm you're not a bot"). Trying the
+            # mobile/TV player clients first avoids that check for most
+            # public videos without needing account cookies.
+            'extractor_args': {
+                'youtube': {
+                    'player_client': ['android', 'ios', 'tv_embedded', 'web'],
+                },
+            },
         }
 
         if progress_callback:
@@ -113,6 +122,12 @@ class InputManager:
             err_msg = str(e)
             if "DRM" in err_msg or "protected" in err_msg:
                 raise PermissionError("Target video is DRM protected or access restricted by platform policies.")
+            elif "not a bot" in err_msg:
+                raise PermissionError(
+                    "YouTube is blocking downloads from this server right now. "
+                    "Please download the video on your phone and use "
+                    "'Upload Local File' instead."
+                )
             elif "Private video" in err_msg or "Sign in" in err_msg:
                 raise PermissionError("Target video is private, restricted, or requires authentication.")
             raise RuntimeError(f"Media retrieval error: {err_msg}")
