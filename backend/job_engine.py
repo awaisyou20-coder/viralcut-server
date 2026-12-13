@@ -161,6 +161,7 @@ class JobEngine:
             output_format = job_settings.get("aspect_ratio", "9:16")
             enable_captions = job_settings.get("enable_captions", True)
             caption_style = job_settings.get("caption_style", "dynamic_highlight")
+            video_filter = job_settings.get("video_filter", "none")
 
             # STAGE 6: Rendering Clips with Subtitles & Normalization (75% - 94%)
             rendered_clips_data = []
@@ -204,7 +205,8 @@ class JobEngine:
                     crop_info=crop_info,
                     subtitle_path=sub_file,
                     output_format=output_format,
-                    enable_captions=enable_captions
+                    enable_captions=enable_captions,
+                    video_filter=video_filter
                 )
 
                 file_size = out_mp4.stat().st_size if out_mp4.exists() else 0

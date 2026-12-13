@@ -11,6 +11,19 @@ from typing import Dict, Any, Optional
 from backend.config import CLIPS_DIR, settings
 from backend.metadata_analyzer import MetadataAnalyzer
 
+# Named colour filters users can pick (ffmpeg filter strings)
+VIDEO_FILTERS = {
+    "none": None,
+    "hdr": "eq=contrast=1.15:saturation=1.35:brightness=0.02,unsharp=5:5:0.6",
+    "bw": "hue=s=0,eq=contrast=1.1",
+    "shayari": "hue=s=0.25,eq=brightness=-0.08:contrast=1.2:saturation=0.6,vignette",
+    "cinematic": "eq=contrast=1.1:saturation=0.85,colorbalance=rs=-0.1:gs=0.05:bs=0.15:rh=0.15:gh=0.05:bh=-0.1",
+    "warm": "colorbalance=rh=0.2:gh=0.05:bh=-0.2,eq=saturation=1.15",
+    "cool": "colorbalance=rh=-0.15:bh=0.25,eq=saturation=1.05",
+    "vintage": "eq=contrast=0.95:brightness=0.05:saturation=0.7,colorbalance=rh=0.15:bh=-0.15,vignette",
+    "bright": "eq=brightness=0.08:contrast=1.05:saturation=1.2",
+}
+
 class VideoRenderer:
     @staticmethod
     def _escape_ffmpeg_path(path: Path) -> str:
@@ -34,7 +47,8 @@ class VideoRenderer:
         crop_info: Dict[str, Any],
         subtitle_path: Optional[Path] = None,
         output_format: str = "9:16",
-        enable_captions: bool = True
+        enable_captions: bool = True,
+        video_filter: str = "none"
     ) -> Path:
         """
         Renders a polished, social-ready MP4 clip.
@@ -64,7 +78,13 @@ class VideoRenderer:
         v_filters.append(f"scale={out_w}:{out_h}:force_original_aspect_ratio=decrease")
         v_filters.append(f"pad={out_w}:{out_h}:(ow-iw)/2:(oh-ih)/2:color=black")
 
-        # 3. Burn in stylized subtitles if enabled
+        # 3. Apply the user's chosen colour filter (before captions so
+        #    subtitle colours stay true)
+        filter_str = VIDEO_FILTERS.get(video_filter or "none")
+        if filter_str:
+            v_filters.append(filter_str)
+
+        # 4. Burn in stylized subtitles if enabled
         if enable_captions and subtitle_path and subtitle_path.exists():
             escaped_sub = VideoRenderer._escape_ffmpeg_path(subtitle_path)
             v_filters.append(f"ass='{escaped_sub}'")

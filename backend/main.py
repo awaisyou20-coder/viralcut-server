@@ -129,6 +129,7 @@ class YouTubeJobRequest(BaseModel):
     max_clips: int = 5
     enable_captions: bool = True
     caption_style: str = "dynamic_highlight"
+    video_filter: str = "none"
     language: str = "auto"
     model_size: str = "base"
 
@@ -166,6 +167,7 @@ async def create_upload_job(
     max_clips: int = Form(5),
     enable_captions: bool = Form(True),
     caption_style: str = Form("dynamic_highlight"),
+    video_filter: str = Form("none"),
     language: str = Form("auto"),
     model_size: str = Form("base")
 ):
@@ -183,6 +185,7 @@ async def create_upload_job(
         "max_clips": max_clips,
         "enable_captions": enable_captions,
         "caption_style": caption_style,
+        "video_filter": video_filter,
         "language": language,
         "model_size": model_size
     }
