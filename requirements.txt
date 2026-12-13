@@ -1,0 +1,9 @@
+# Slim server dependencies (no torch, no openai-whisper, no opencv, no comtypes)
+fastapi>=0.110.0
+uvicorn[standard]>=0.29.0
+websockets>=12.0
+python-multipart>=0.0.9
+pydantic>=2.6.0
+faster-whisper>=1.0.0
+yt-dlp>=2024.3.0
+av>=12,<14  # faster-whisper 1.2.x decode_audio needs metadata_errors kwarg

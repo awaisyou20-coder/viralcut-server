@@ -1,0 +1,13 @@
+# Optional Render Blueprint: New > Blueprint, pick the repo containing
+# this folder. Equivalent to creating the Web Service manually (see README).
+services:
+  - type: web
+    name: viralcut-ai-server
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: CORS_ORIGINS
+        value: https://awaisyou20-coder.github.io
+      - key: WHISPER_THREADS
+        value: "1"
