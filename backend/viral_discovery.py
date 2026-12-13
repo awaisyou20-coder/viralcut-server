@@ -40,8 +40,8 @@ class ViralDiscoveryEngine:
         total_duration = audio_dynamics.get("duration", 0.0)
 
         # Allow flexible duration around target
-        min_allowed_duration = max(settings.min_clip_duration, target_duration - 4.0)
-        max_allowed_duration = min(settings.max_clip_duration, target_duration + 8.0)
+        min_allowed_duration = max(settings.min_clip_duration, target_duration * 0.6 if target_duration > 60 else target_duration - 4.0)
+        max_allowed_duration = min(settings.max_clip_duration, target_duration + (30.0 if target_duration > 60 else 8.0))
 
         raw_candidates = []
 
