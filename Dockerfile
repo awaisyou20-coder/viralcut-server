@@ -2,7 +2,7 @@
 # token for downloads from datacenter IPs; without it yt-dlp gets 403/bot walls)
 FROM node:22-slim AS potbuild
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends git python3 make g++ pkg-config \
+    && apt-get install -y --no-install-recommends git ca-certificates python3 make g++ pkg-config \
         libpixman-1-dev libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev librsvg2-dev \
     && rm -rf /var/lib/apt/lists/*
 RUN git clone --single-branch --branch 2.0.2 --depth 1 \
