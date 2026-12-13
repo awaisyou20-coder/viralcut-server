@@ -168,6 +168,9 @@ async def create_upload_job(
     enable_captions: bool = Form(True),
     caption_style: str = Form("dynamic_highlight"),
     video_filter: str = Form("none"),
+    auto_hook: str = Form("none"),
+    moments_prompt: str = Form(""),
+    enhance_audio: bool = Form(False),
     language: str = Form("auto"),
     model_size: str = Form("base")
 ):
@@ -186,6 +189,9 @@ async def create_upload_job(
         "enable_captions": enable_captions,
         "caption_style": caption_style,
         "video_filter": video_filter,
+        "auto_hook": auto_hook,
+        "moments_prompt": moments_prompt,
+        "enhance_audio": enhance_audio,
         "language": language,
         "model_size": model_size
     }

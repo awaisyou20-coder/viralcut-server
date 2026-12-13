@@ -48,7 +48,9 @@ class VideoRenderer:
         subtitle_path: Optional[Path] = None,
         output_format: str = "9:16",
         enable_captions: bool = True,
-        video_filter: str = "none"
+        video_filter: str = "none",
+        hook_path: Optional[Path] = None,
+        enhance_audio: bool = False
     ) -> Path:
         """
         Renders a polished, social-ready MP4 clip.
@@ -89,10 +91,14 @@ class VideoRenderer:
             escaped_sub = VideoRenderer._escape_ffmpeg_path(subtitle_path)
             v_filters.append(f"ass='{escaped_sub}'")
 
+        if hook_path and hook_path.exists():
+            v_filters.append(f"ass='{VideoRenderer._escape_ffmpeg_path(hook_path)}'")
+
         video_filter_arg = ",".join(v_filters)
 
         # Audio filter: EBU R128 loudness normalization for broadcast-grade social audio
-        audio_filter_arg = "loudnorm=I=-14:LRA=7:TP=-1.5,aresample=48000"
+        audio_filter_arg = ("afftdn=nf=-25,highpass=f=80,loudnorm=I=-14:LRA=7:TP=-1.5,aresample=48000"
+                            if enhance_audio else "loudnorm=I=-14:LRA=7:TP=-1.5,aresample=48000")
 
         # Determine encoder: try hardware accelerated NVENC, fallback to libx264
         # We can attempt NVENC, and if it fails or isn't supported, fallback to libx264

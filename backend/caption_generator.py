@@ -82,6 +82,26 @@ class CaptionGenerator:
             outline_width = 5
             shadow_depth = 3
             is_bold = -1
+        elif style_name == "karaoke":
+            primary_color = "&H00FFFFFF"; outline_color = "&H00000000"
+            highlight_color = "&H0000FF00"; outline_width = 4; shadow_depth = 2; is_bold = -1
+        elif style_name == "marker_sweep":
+            primary_color = "&H00FFFFFF"; outline_color = "&H00000000"
+            highlight_color = "&H00FF66FF"; outline_width = 3; shadow_depth = 0; is_bold = -1
+        elif style_name == "word_cut":
+            primary_color = "&H00FFFFFF"; outline_color = "&H00000000"
+            highlight_color = "&H0000E6FF"; outline_width = 5; shadow_depth = 3; is_bold = -1
+            font_size = int(font_size * 1.5)
+        elif style_name == "handwritten":
+            primary_color = "&H00FFFFFF"; outline_color = "&H00000000"
+            highlight_color = "&H0000FFFF"; outline_width = 2; shadow_depth = 1; is_bold = 0
+        elif style_name == "mozi":
+            primary_color = "&H00000000"; outline_color = "&H0000FF66"
+            highlight_color = "&H00FFFFFF"; outline_width = 6; shadow_depth = 0; is_bold = -1
+        elif style_name == "simple":
+            primary_color = "&H00FFFFFF"; outline_color = "&H00202020"
+            highlight_color = "&H00FFFFFF"; outline_width = 2; shadow_depth = 1; is_bold = 0
+            font_size = int(font_size * 0.85)
         else:  # "dynamic_highlight" (default viral style)
             primary_color = "&H00FFFFFF"
             outline_color = "&H00000000"
@@ -110,7 +130,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
         # Group words into short visual chunks (3-5 words per card)
         events = []
-        words_per_group = 4
+        words_per_group = 1 if style_name == "word_cut" else (6 if style_name == "karaoke" else 4)
         
         # Adjust word timings relative to clip start
         rel_words = []
@@ -176,3 +196,39 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             f.write("\n".join(events) + "\n")
 
         return ass_file
+
+
+HOOK_TEMPLATES = {
+    "editorial": ("&H00000000", "&H0000E6FF"),   # black text on yellow
+    "statement": ("&H00FFFFFF", "&H00FF6600"),   # white on blue
+    "sunset": ("&H00FFFFFF", "&H00FF66FF"),      # white on pink
+    "classic": ("&H00000000", "&H00FFFFFF"),     # black on white
+}
+
+def generate_hook_ass(clip_id, headline, template="classic", aspect_ratio="9:16"):
+    """Auto-hook headline banner shown at the top for the first seconds."""
+    if not headline or template not in HOOK_TEMPLATES:
+        return None
+    text_color, box_color = HOOK_TEMPLATES[template]
+    res_x, res_y = (720, 1280) if aspect_ratio == "9:16" else (1280, 720)
+    clean = str(headline).replace("{", "").replace("}", "").strip()[:80]
+    header = f"""[Script Info]
+Title: Ninja Auto Hook
+ScriptType: v4.00+
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+PlayResX: {res_x}
+PlayResY: {res_y}
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Hook,DejaVu Sans,34,{text_color},{text_color},{box_color},{box_color},-1,0,0,0,100,100,0,0,3,14,0,8,50,50,90,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:03.50,Hook,,0,0,0,,{{\\fad(200,300)}}{clean}
+"""
+    path = SUBTITLES_DIR / f"{clip_id}_hook.ass"
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(header)
+    return path

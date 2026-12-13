@@ -153,6 +153,16 @@ class JobEngine:
             if not discovered_clips:
                 raise RuntimeError("No viable speech or conversational moments could be extracted from this recording.")
 
+            # "Moments to include" prompt: boost clips whose transcript
+            # matches the user's keywords.
+            moments_prompt = str(job_settings.get("moments_prompt", "") or "").lower()
+            if moments_prompt.strip():
+                keywords = [w for w in moments_prompt.replace(",", " ").split() if len(w) > 2]
+                def _boost(c):
+                    text = (c.get("transcript_text") or c.get("title") or "").lower()
+                    return sum(15 for k in keywords if k in text)
+                discovered_clips.sort(key=lambda c: c.get("viral_score", 0) + _boost(c), reverse=True)
+
             report_progress(68.0, f"Ranked and selected top {len(discovered_clips)} viral moments")
 
             # STAGE 5: Smart Reframing Setup (68% - 75%)
@@ -162,6 +172,8 @@ class JobEngine:
             enable_captions = job_settings.get("enable_captions", True)
             caption_style = job_settings.get("caption_style", "dynamic_highlight")
             video_filter = job_settings.get("video_filter", "none")
+            auto_hook = job_settings.get("auto_hook", "none")
+            enhance_audio = bool(job_settings.get("enhance_audio", False))
 
             # STAGE 6: Rendering Clips with Subtitles & Normalization (75% - 94%)
             rendered_clips_data = []
@@ -206,7 +218,11 @@ class JobEngine:
                     subtitle_path=sub_file,
                     output_format=output_format,
                     enable_captions=enable_captions,
-                    video_filter=video_filter
+                    video_filter=video_filter,
+                    hook_path=__import__("backend.caption_generator", fromlist=["generate_hook_ass"]).generate_hook_ass(
+                        clip_id, clip_cand.get("hook_headline") or clip_cand.get("title"), auto_hook, output_format
+                    ) if auto_hook != "none" else None,
+                    enhance_audio=enhance_audio
                 )
 
                 file_size = out_mp4.stat().st_size if out_mp4.exists() else 0
