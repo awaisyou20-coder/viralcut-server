@@ -64,7 +64,7 @@ class InputManager:
             # public videos without needing account cookies.
             'extractor_args': {
                 'youtube': {
-                    'player_client': ['android', 'ios', 'tv_embedded', 'web'],
+                    'player_client': ['tv', 'web_embedded', 'android_vr', 'tv_downgraded', 'android', 'ios'],
                 },
             },
         }
