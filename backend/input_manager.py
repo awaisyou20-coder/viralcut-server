@@ -150,8 +150,18 @@ class InputManager:
         safe_filename = f"{job_id}_{Path(filename).stem[:40]}{ext}"
         destination = DOWNLOADS_DIR / safe_filename
 
+        max_bytes = int(os.environ.get("MAX_UPLOAD_MB", "1024")) * 1024 * 1024
+        written = 0
         with open(destination, "wb") as buffer:
             while chunk := file_obj.read(1024 * 1024 * 4):  # 4MB chunks
+                written += len(chunk)
+                if written > max_bytes:
+                    buffer.close()
+                    destination.unlink(missing_ok=True)
+                    raise ValueError(
+                        f"Video is too large. Maximum upload size is "
+                        f"{max_bytes // (1024 * 1024)} MB (1 GB)."
+                    )
                 buffer.write(chunk)
 
         # Inspect stream metadata
