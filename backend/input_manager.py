@@ -47,7 +47,7 @@ class InputManager:
         output_template = str(DOWNLOADS_DIR / f"{job_id}_source.%(ext)s")
         
         ydl_opts = {
-            'format': '18/best[height<=480]/bestvideo[height<=480]+bestaudio/best',
+            'format': 'bestvideo[height<=480]+bestaudio/best[height<=480]/best',
             'outtmpl': output_template,
             'merge_output_format': 'mp4',
             'noplaylist': True,
@@ -64,7 +64,7 @@ class InputManager:
             # public videos without needing account cookies.
             'extractor_args': {
                 'youtube': {
-                    'player_client': ['mweb', 'tv', 'web_safari', 'tv_embedded', 'android_vr'],
+                    'player_client': ['mweb'],
                 },
             },
         }
