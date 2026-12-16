@@ -32,7 +32,7 @@ def _speaker_face_center_x(video_path: Path, start_time: float, end_time: float,
         detector = cv2.FaceDetectorYN.create(
             model_path, "", (src_width, src_h), 0.6, 0.3, 5000)
         duration = max(1.0, end_time - start_time)
-        samples = min(24, max(6, int(duration * 2)))
+        samples = min(16, max(6, int(duration * 1.5)))
         clusters = []
         for i in range(samples):
             t = start_time + duration * (i + 0.5) / samples
@@ -59,10 +59,11 @@ def _speaker_face_center_x(video_path: Path, start_time: float, end_time: float,
                         best = c
                         break
                 if best is None:
-                    best = {"cx": cx, "count": 0, "motion": 0.0, "last": None}
+                    best = {"cx": cx, "count": 0, "motion": 0.0, "last": None, "area": 0.0}
                     clusters.append(best)
                 best["cx"] = (best["cx"] * best["count"] + cx) / (best["count"] + 1)
                 best["count"] += 1
+                best["area"] = max(best["area"], w * h)
                 if best["last"] is not None:
                     best["motion"] += float(np.mean(np.abs(mouth - best["last"])))
                 best["last"] = mouth
@@ -71,7 +72,7 @@ def _speaker_face_center_x(video_path: Path, start_time: float, end_time: float,
         if not clusters:
             return None
         # Active speaker = most mouth motion; tie-break by how often seen.
-        speaker = max(clusters, key=lambda c: c["motion"] + c["count"] * 0.5)
+        speaker = max(clusters, key=lambda c: c["motion"] * (c["area"] ** 0.5) / 50.0 + c["count"] * 2.0 + (c["area"] ** 0.5) / 10.0)
         return float(speaker["cx"])
     except Exception:
         return None

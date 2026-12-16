@@ -172,7 +172,7 @@ async def create_upload_job(
     moments_prompt: str = Form(""),
     enhance_audio: bool = Form(False),
     language: str = Form("auto"),
-    model_size: str = Form("base")
+    model_size: str = Form("tiny")
 ):
     """Uploads a local video and submits it for autonomous clipping."""
     job_id = f"job_{uuid.uuid4().hex[:10]}"

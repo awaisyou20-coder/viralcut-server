@@ -125,7 +125,7 @@ class VideoRenderer:
                     "-c:v", "libx264",
                     "-preset", "ultrafast",
                     "-threads", "0",
-                    "-crf", "22",
+                    "-crf", "26",
                 ])
 
             cmd.extend([
