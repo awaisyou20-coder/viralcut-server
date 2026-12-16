@@ -14,6 +14,7 @@ from backend.metadata_analyzer import MetadataAnalyzer
 # Named colour filters users can pick (ffmpeg filter strings)
 VIDEO_FILTERS = {
     "none": None,
+    "hdr_sharp": "eq=contrast=1.22:saturation=1.45:brightness=0.02,unsharp=7:7:1.2:7:7:0.6",
     "hdr": "eq=contrast=1.15:saturation=1.35:brightness=0.02,unsharp=5:5:0.6",
     "bw": "hue=s=0,eq=contrast=1.1",
     "hdr_black": "hue=s=0.4,eq=brightness=-0.05:contrast=1.28:saturation=0.6:gamma=0.95,curves=all='0/0.02 0.25/0.18 0.5/0.47 0.75/0.8 1/1',unsharp=5:5:0.7,vignette=angle=PI/5",
